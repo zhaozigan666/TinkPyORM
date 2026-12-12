@@ -90,6 +90,17 @@ Python 3.8–3.15 标准库：sqlite3, json, datetime, contextlib, collections, 
 **不需要** SQLAlchemy、不需要 Peewee、不需要任何 `pip install`（SQLite 路径）。
 MySQL / MongoDB / Redis / fastnosql 驱动是**可选依赖**：`pip install ".[mysql]"` / `pip install ".[mongo]"` / `pip install ".[redis]"` / `pip install ".[fastnosql]"`（或直接 `pip install pymysql` / `pip install pymongo` / `pip install redis` / `pip install fastnosql`）。
 
+> ⚠️ **fastnosql 目前没有发布到 PyPI**，`pip install ".[fastnosql]"` 会因为找不到该包而失败。
+> 需先从源码构建并安装本地 wheel，再装驱动：
+>
+> ```bash
+> pip install /path/to/fastnosql-0.1.0-cp39-abi3-win_amd64.whl
+> pip install ".[fastnosql]" --no-deps     # 或 pip install -e . --no-deps
+> ```
+>
+> wheel 是 `abi3`（一条覆盖 Python 3.9–3.15），不需要 Rust 工具链；构建方法见
+> [fastnosql 仓库](https://github.com/zhaozigan666/fastnosql) 的“安装与构建”。
+
 **Python 版本支持**（每个版本均跑完整测试套件实测）：
 
 | 版本 | 状态 | 说明 |
@@ -109,7 +120,7 @@ MySQL / MongoDB / Redis / fastnosql 驱动是**可选依赖**：`pip install ".[
 | MySQL | 5.7.x / 8.0.x–8.4.x / 9.x（缺省 5.7） | 47 项离线 + live（需凭据环境变量） |
 | MongoDB | 4.0.x / 4.2.x / 4.4.x / 5.0.x / 6.0.x / 7.0.x / 8.x（缺省 4.0） | 118 项离线 + 32 项 live |
 | Redis | 4.0.x / 5.0.x / 6.0.x / 6.2.x / 7.0.x / 7.2.x / 7.4.x / 8.x（缺省 7.0） | 136 项离线 + 66 项 live |
-| fastnosql | 0.1.x（嵌入式单文件文档库，无服务端） | 50 项离线 |
+| fastnosql | 0.1.x（嵌入式单文件文档库，无服务端；**需本地安装 wheel**） | 53 项离线 |
 
 ---
 
@@ -136,7 +147,7 @@ pip install .                 # SQLite（零依赖）
 pip install ".[mysql]"        # 追加 MySQL 驱动（pymysql）
 pip install ".[mongo]"        # 追加 MongoDB 驱动（pymongo）
 pip install ".[redis]"        # 追加 Redis 驱动（redis-py）
-pip install ".[fastnosql]"    # 追加 fastnosql 驱动（嵌入式文档库）
+pip install ".[fastnosql]" --no-deps   # 追加 fastnosql 驱动（需先装本地 wheel，见上）
 ```
 
 ---

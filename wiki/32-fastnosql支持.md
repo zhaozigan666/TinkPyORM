@@ -15,8 +15,13 @@ TinkPyORM 的 fastnosql 数据访问层：连接配置 + 集合链式读写 + �
 fastnosql 是**可选依赖**，SQLite 路径仍然零依赖：
 
 ```bash
-pip install "tinkpyorm[fastnosql]"   # 等价于 pip install fastnosql>=0.1
+# fastnosql 尚未发布到 PyPI：先装本地 wheel，再装驱动
+pip install /path/to/fastnosql-0.1.0-cp39-abi3-win_amd64.whl
+pip install "tinkpyorm[fastnosql]" --no-deps
 ```
+
+wheel 是 `abi3`（一条覆盖 Python 3.9–3.15），装它不需要 Rust 工具链；
+构建方法见 [fastnosql 仓库](https://github.com/zhaozigan666/fastnosql) 的“安装与构建”。
 
 ```python
 from tinkpyorm import Db
