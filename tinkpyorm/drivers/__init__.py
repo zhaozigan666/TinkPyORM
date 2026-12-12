@@ -35,6 +35,7 @@ _LAZY_DRIVERS: Dict[str, tuple] = {
     "mysql": ("tinkpyorm.drivers.mysql", "MySQLDriver"),
     "mongodb": ("tinkpyorm.drivers.mongodb", "MongoDBDriver"),
     "redis": ("tinkpyorm.drivers.redis", "RedisDriver"),
+    "fastnosql": ("tinkpyorm.drivers.fastnosql", "FastNoSQLDriver"),
     # "postgresql": ("tinkpyorm.drivers.postgresql", "PostgresDriver"),
 }
 
@@ -45,6 +46,7 @@ _INSTALL_HINTS: Dict[str, str] = {
     "mssql": "pip install tinkpyorm[mssql]",
     "mongodb": "pip install tinkpyorm[mongo]",
     "redis": "pip install tinkpyorm[redis]",
+    "fastnosql": "pip install tinkpyorm[fastnosql]",
 }
 
 

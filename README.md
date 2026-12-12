@@ -74,6 +74,7 @@ Db.name('user').where('status', 1).where('age', '>', 18).order('id', 'desc').sel
 - **MySQL 5.7 / 8.x / 9.x 方言** —— `Db.config(type="mysql", version="8.0.36", ...)` 指定版本（缺省按 5.7）；按版本启用/禁用 CTE、`SKIP LOCKED`、`JSON_MERGE_PATCH`、upsert 行别名等语法，无等价写法时给出"需要 >= x"的明确报错；JSON 类型词汇跨库归一、`utf8mb4` 显式指定、服务端游标流式读取
 - **MongoDB 4.0 – 8.0 数据访问层** —— `Db.mongo("users")` 打开集合：链式 `where` / `order` / `limit` / `field` + 终端 `select` / `insert` / `update` / `delete`，沿用库内既有的操作符词汇（不用 `$` 字典风格）；连接串可来自显式配置、配置中心回调或环境变量；版本能力以服务端实际探测值为准（版本 + 拓扑双门禁）；输入校验与异常归口（重复键 / 连接失败 / 无效 ObjectId 一律转成项目异常）；`ensure_index` / `explain` / `after` 游标分页等性能实践
 - **Redis 4.0 – 8.x 键空间** —— `Db.redis("app:")` 打开命名空间：字符串 / 哈希 / 列表 / 集合 / 有序集合全类型 CRUD，键前缀自动补全、`scan_iter` 增量遍历、`pipeline()` 单往返批量执行、`subscribe()` 发布订阅；**可指定 db 序号**（默认 16 个，配置冲突与越界都会明确报错）；`version` 以 `INFO server` 探测值为准并按发布线门禁（6.2 / 7.0 / 7.4 / 8.0 的命令差异），集群形态另做拓扑门禁；`redis.exceptions.*` 全部归口为项目异常；`keys()` 与 `clear()` 有防误删护栏
+- **fastnosql 嵌入式文档库** —— `Db.fastnosql("users")` 打开集合：链式 `where` / `order` / `limit` / `page` + 终端 `select` / `find` / `count` / `insert` / `update` / `delete` / `ensure_index`，沿用库内操作符词汇；**算子分两路**——`= != > >= < <= in not in between exists is null` 等下推到 Rust 引擎（可用索引），`like contains` 回退 Python 求值；支持 `mode="memory"` / `mode="disk"` 两种存储模式（后者常驻内存约 1/8、冷启动快 7–8 倍）；单文件、零运行时依赖、`MemoryError` 容量护栏
 - **流式读取** —— `chunk()` 分块 / `cursor()` 逐行，大表不爆内存
 - **线程安全** —— 连接级可重入锁，多线程共享连接时事务语义正确
 - **调试友好** —— SQL 日志、`fetch_sql`、最后一条 SQL 查询
@@ -87,7 +88,7 @@ Python 3.8–3.15 标准库：sqlite3, json, datetime, contextlib, collections, 
 ```
 
 **不需要** SQLAlchemy、不需要 Peewee、不需要任何 `pip install`（SQLite 路径）。
-MySQL / MongoDB / Redis 驱动是**可选依赖**：`pip install ".[mysql]"` / `pip install ".[mongo]"` / `pip install ".[redis]"`（或直接 `pip install pymysql` / `pip install pymongo` / `pip install redis`）。
+MySQL / MongoDB / Redis / fastnosql 驱动是**可选依赖**：`pip install ".[mysql]"` / `pip install ".[mongo]"` / `pip install ".[redis]"` / `pip install ".[fastnosql]"`（或直接 `pip install pymysql` / `pip install pymongo` / `pip install redis` / `pip install fastnosql`）。
 
 **Python 版本支持**（每个版本均跑完整测试套件实测）：
 
@@ -108,6 +109,7 @@ MySQL / MongoDB / Redis 驱动是**可选依赖**：`pip install ".[mysql]"` / `
 | MySQL | 5.7.x / 8.0.x–8.4.x / 9.x（缺省 5.7） | 47 项离线 + live（需凭据环境变量） |
 | MongoDB | 4.0.x / 4.2.x / 4.4.x / 5.0.x / 6.0.x / 7.0.x / 8.x（缺省 4.0） | 118 项离线 + 32 项 live |
 | Redis | 4.0.x / 5.0.x / 6.0.x / 6.2.x / 7.0.x / 7.2.x / 7.4.x / 8.x（缺省 7.0） | 136 项离线 + 66 项 live |
+| fastnosql | 0.1.x（嵌入式单文件文档库，无服务端） | 50 项离线 |
 
 ---
 
@@ -134,6 +136,7 @@ pip install .                 # SQLite（零依赖）
 pip install ".[mysql]"        # 追加 MySQL 驱动（pymysql）
 pip install ".[mongo]"        # 追加 MongoDB 驱动（pymongo）
 pip install ".[redis]"        # 追加 Redis 驱动（redis-py）
+pip install ".[fastnosql]"    # 追加 fastnosql 驱动（嵌入式文档库）
 ```
 
 ---
@@ -189,6 +192,7 @@ User.destroy(user.id)                                  # 删除
 - [29-MySQL支持](wiki/29-MySQL支持.md) —— MySQL 5.7 / 8.x / 9.x：版本配置、差异矩阵、版本门禁与降级输出
 - [30-MongoDB支持](wiki/30-MongoDB支持.md) —— MongoDB 4.0 – 8.0：连接配置、集合增删改查、输入校验、异常归口、索引与分页性能实践
 - [31-Redis支持](wiki/31-Redis支持.md) —— Redis 4.0 – 8.x：连接与配置来源、版本/拓扑门禁、五种数据类型、过期与扫描、流水线与发布订阅
+- [32-fastnosql支持](wiki/32-fastnosql支持.md) —— 嵌入式文档库：两种存储模式、集合链式 API、服务端/Python 侧算子、与 SQLite 文档集合的差异
 
 **查询**
 
@@ -239,6 +243,21 @@ User.destroy(user.id)                                  # 删除
 ---
 
 ## 更新记录
+
+### v0.14.0
+
+fastnosql 嵌入式文档库驱动。
+
+- 新增 `type="fastnosql"` 驱动（`NoSQLDriver` 子类）：只负责连接与配置校验，数据访问由 `tinkpyorm.fastnosql.FastNoSQLCollection` 承担
+- `Db.fastnosql(name)` 打开集合：`where / where_or / order / limit / page / all` + `select / find / value / column / count / distinct / group_counts` + `insert / insert_all / update / update_path / delete` + `ensure_index / drop_index / indexes / stats / flush / compact`
+- 算子两路执行：比较 / IN / BETWEEN / EXISTS / NULL 下推引擎（可命中索引）；`like` / `contains` 回退 Python 求值并在文档中标注代价
+- NULL 语义按 SQL 惯例（缺失字段不命中 `!=` / `not in` / `not between`），与 SQLite 文档集合保持一致
+- 配置校验前置：`:memory:`、未知 options、非法 `sync` / `mode` / `max_docs` 在 `Db.config()` 阶段报错；`max_docs` 超限透出 `MemoryError`
+- 其它入口（`Db.table` / `Db.collection` / `Db.mongo` / `Db.redis`）在 fastnosql 连接下快速失败并说明原因
+- 新增 `test_fastnosql.py`（53 项）与 `wiki/32-fastnosql支持.md`
+- `_id` 条件放宽到与 SQLite 文档集合同宽：接受 `1.0`、`"1"`；`0`/负数按不存在处理（原先会让负数 id 一路走到 Rust 侧抛 `OverflowError`）
+- `_id` 非法值改为条件构造期拒绝：原先会先落进条件列表，导致后续查询重放脏条件、错误信息串到别的调用上
+- 文档补充两处易踩的语义反转：`update` 是浅合并（SQLite 侧是整文档替换）、链式对象一次性
 
 ### v0.13.2
 

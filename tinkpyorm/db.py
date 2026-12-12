@@ -25,6 +25,7 @@ from .utils import Raw, raw
 
 if TYPE_CHECKING:  # pragma: no cover - 仅类型检查用
     from .document import DocumentCollection
+    from .fastnosql import FastNoSQLCollection
 
 
 class Db:
@@ -202,6 +203,25 @@ class Db:
         from .mongo import MongoCollection
         return MongoCollection(cls.get_connection(), name, prefix=cls._prefix,
                                write_concern=write_concern)
+
+    @classmethod
+    def fastnosql(cls, name: str) -> "FastNoSQLCollection":
+        """打开 fastnosql 集合（嵌入式文档库）。
+
+        仅在 ``type="fastnosql"`` 的连接下可用；其它驱动在构造期即抛
+        :class:`UnsupportedOperation`::
+
+            Db.config({"type": "fastnosql", "database": "data/app.db",
+                       "options": {"mode": "disk"}})
+
+            users = Db.fastnosql("users")
+            users.insert({"name": "张三", "age": 25, "tags": ["vip"]})
+            users.where("age", ">=", 18).order("age", "desc").limit(10).select()
+
+        详见 :class:`~tinkpyorm.fastnosql.FastNoSQLCollection`。
+        """
+        from .fastnosql import FastNoSQLCollection
+        return FastNoSQLCollection(cls.get_connection(), name, prefix=cls._prefix)
 
     @classmethod
     def redis(cls, name: str = "") -> "RedisStore":
