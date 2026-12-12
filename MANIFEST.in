@@ -1,0 +1,13 @@
+include LICENSE
+include README.md
+include setup.py
+
+# 上游 fastnosql 的 wheel 原件：构建平台 wheel 时解包用（见 setup.py）
+include vendor/*.whl
+include vendor/README.md
+
+# 类型存根与标记
+recursive-include tinkpyorm *.pyi
+recursive-include tinkpyorm py.typed
+
+global-exclude __pycache__ *.py[cod] *.egg-info

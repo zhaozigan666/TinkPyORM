@@ -90,16 +90,25 @@ Python 3.8–3.15 标准库：sqlite3, json, datetime, contextlib, collections, 
 **不需要** SQLAlchemy、不需要 Peewee、不需要任何 `pip install`（SQLite 路径）。
 MySQL / MongoDB / Redis / fastnosql 驱动是**可选依赖**：`pip install ".[mysql]"` / `pip install ".[mongo]"` / `pip install ".[redis]"` / `pip install ".[fastnosql]"`（或直接 `pip install pymysql` / `pip install pymongo` / `pip install redis` / `pip install fastnosql`）。
 
-> ⚠️ **fastnosql 目前没有发布到 PyPI**，`pip install ".[fastnosql]"` 会因为找不到该包而失败。
-> 需先从源码构建并安装本地 wheel，再装驱动：
+> ### fastnosql：Windows 装完即用，其他平台需自装
+>
+> fastnosql 尚未发布到 PyPI。v0.14.1 起发行物提供两个 wheel，pip 会按平台自动选：
+>
+> | 你装到的 wheel | fastnosql 状态 |
+> |---|---|
+> | `tinkpyorm-0.14.1-py3-none-win_amd64.whl`（Windows x86-64） | **已内置**，`type="fastnosql"` 直接可用，不需要任何额外安装 |
+> | `tinkpyorm-0.14.1-py3-none-any.whl`（其他平台 / 从源码装） | 未内置，需自装本地 wheel |
+>
+> 其他平台自装方式：
 >
 > ```bash
 > pip install /path/to/fastnosql-0.1.0-cp39-abi3-win_amd64.whl
-> pip install ".[fastnosql]" --no-deps     # 或 pip install -e . --no-deps
+> pip install ".[fastnosql]" --no-deps
 > ```
 >
-> wheel 是 `abi3`（一条覆盖 Python 3.9–3.15），不需要 Rust 工具链；构建方法见
-> [fastnosql 仓库](https://github.com/zhaozigan666/fastnosql) 的“安装与构建”。
+> 内置的 fastnosql 是 `abi3` 扩展（Python ≥3.9）。**加载顺序是"显式安装优先"**：
+> 你自己 `pip install fastnosql` 的版本总会被先用，包内副本只作兜底。
+> 构建方法见 [fastnosql 仓库](https://github.com/zhaozigan666/fastnosql)。
 
 **Python 版本支持**（每个版本均跑完整测试套件实测）：
 
@@ -147,7 +156,14 @@ pip install .                 # SQLite（零依赖）
 pip install ".[mysql]"        # 追加 MySQL 驱动（pymysql）
 pip install ".[mongo]"        # 追加 MongoDB 驱动（pymongo）
 pip install ".[redis]"        # 追加 Redis 驱动（redis-py）
-pip install ".[fastnosql]" --no-deps   # 追加 fastnosql 驱动（需先装本地 wheel，见上）
+pip install ".[fastnosql]" --no-deps   # 非 Windows 平台：追加 fastnosql（需先装本地 wheel）
+```
+
+从源码构建发行物（会同时产出纯 Python wheel、Windows 自带 fastnosql 的 wheel、
+源码包，以及上游 fastnosql 的 wheel 原件）：
+
+```bash
+python scripts/build_dist.py
 ```
 
 ---
@@ -254,6 +270,17 @@ User.destroy(user.id)                                  # 删除
 ---
 
 ## 更新记录
+
+### v0.14.1
+
+发行物形态：Windows 用户装完 TinkPyORM 即自带 fastnosql。
+
+- 新增 `vendor/` 与 `setup.py` 的 bundle 逻辑：`TINKPYORM_BUNDLE_FASTNOSQL=1` 时把上游 wheel 解包进 `tinkpyorm/_vendor/fastnosql/`，产出 `py3-none-win_amd64` 平台 wheel（含 `_fastnosql.pyd` 与上游 LICENSE）
+- 同版本发布两个 wheel，pip 优先选平台标签更具体者：Windows 自动拿到自带版，其他平台回落到 `py3-none-any`
+- `tinkpyorm/_vendor/__init__.py`：`load_fastnosql()` 按「显式安装优先」回退到包内副本；纯 Python 版与 Python 3.8 给出可操作的错误提示
+- 新增 `scripts/build_dist.py`：一条命令产出 any wheel + 平台 wheel + sdist + 上游 wheel 原件
+- 修正 `tinkpyorm.__version__` 长期停留在 `0.13.2`（与 `pyproject.toml` 不一致）
+- 新增 `MANIFEST.in`：sdist 携带 `vendor/*.whl`，可从源码复现 bundle 构建
 
 ### v0.14.0
 

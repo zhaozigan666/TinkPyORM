@@ -167,11 +167,11 @@ class FastNoSQLDriver(NoSQLDriver):
         if self._db is not None:
             return self._db
         try:
-            import fastnosql
+            from .._vendor import load_fastnosql
+
+            fastnosql = load_fastnosql()
         except ImportError as exc:  # pragma: no cover - 取决于环境
-            raise DriverNotAvailable(
-                "fastnosql 驱动需要 fastnosql：pip install fastnosql "
-                "（或 pip install tinkpyorm[fastnosql]）") from exc
+            raise DriverNotAvailable(str(exc)) from exc
 
         settings = self._settings
         try:

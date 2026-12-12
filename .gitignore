@@ -22,3 +22,12 @@ env/
 # 本地生成物（文档导出 / 基准原始输出，不入库）
 /TinkPyORM.html
 /benchmark_results.json
+
+# 打包产物（scripts/build_dist.py 生成）
+/dist/
+/build/
+*.egg-info/
+
+
+# 历史打包快照（不再更新）
+/tinkpyorm.7z

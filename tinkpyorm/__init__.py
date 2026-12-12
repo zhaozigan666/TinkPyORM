@@ -133,7 +133,7 @@ from .versioning import (
     DEFAULT_REDIS_VERSION, MYSQL_SUPPORTED, MONGO_SUPPORTED, REDIS_SUPPORTED,
 )
 
-__version__ = "0.13.2"
+__version__ = "0.14.1"
 
 # ---- 惰性导出（PEP 562）------------------------------------------------
 # mongo / redis / fts / document / cache 五个模块的符号改为按需导入：
